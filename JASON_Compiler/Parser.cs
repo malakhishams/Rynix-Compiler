@@ -11,11 +11,13 @@ namespace JASON_Compiler
     public class Node
     {
         public List<Node> Children = new List<Node>();
-        
+
         public string Name;
+        public string Lexeme;
         public Node(string N)
         {
             this.Name = N;
+            
         }
     }
     public class Parser
@@ -23,8 +25,8 @@ namespace JASON_Compiler
         int InputPointer = 0;
         int loopDepth = 0;
         List<Token> TokenStream;
-        public  Node root;
-        
+        public Node root;
+
         public Node StartParsing(List<Token> TokenStream)
         {
             this.InputPointer = 0;
@@ -37,11 +39,11 @@ namespace JASON_Compiler
 
         Token_Class? Peek()
         {
-            if(InputPointer < TokenStream.Count)
+            if (InputPointer < TokenStream.Count)
             {
                 return TokenStream[InputPointer].token_type;
             }
-                return null;
+            return null;
         }
 
         bool IsNext(params Token_Class[] types)
@@ -108,43 +110,32 @@ namespace JASON_Compiler
         static readonly Token_Class[] Types = {Token_Class.Int, Token_Class.Float, Token_Class.String,
                        Token_Class.Bool, Token_Class.Char,Token_Class.Identifier };
 
-
-
-
-
-
-
-
-
-
         //functions
-
-
-
-
-
 
         Node Program()
         {
             Node program = new Node("Program");
             program.Children.Add(TopItems());
-            
-            
+
+
             //program.Children.Add(match(Token_Class.Dot));
             MessageBox.Show("Success");
             return program;
         }
-        
+
         Node TopItems()
         {
             Node topItems = new Node("TopItems");
-    
 
-            if (IsNext(Token_Class.Fun)){
+
+            if (IsNext(Token_Class.Fun))
+            {
                 topItems.Children.Add(match(Token_Class.Fun));
                 topItems.Children.Add(FunRest());
 
-            }else if (IsNext(Token_Class.Class)){
+            }
+            else if (IsNext(Token_Class.Class))
+            {
                 topItems.Children.Add(ClassDecl());
                 topItems.Children.Add(TopItems());
             }
@@ -158,8 +149,6 @@ namespace JASON_Compiler
                 // the program must contain a main function
                 SyntaxError("Function or class or Statement");
             }
-
-
 
             return topItems;
         }
@@ -188,18 +177,11 @@ namespace JASON_Compiler
                 funRest.Children.Add(ReturnType());
                 funRest.Children.Add(Block());
                 funRest.Children.Add(TopItems());
-
-
-
             }
-
             return funRest;
-
         }
 
-
-
-    //variables
+        //variables
         // 4. VarDecl -> DeclWord id VarRest
         Node VarDecl()
         {
@@ -209,7 +191,7 @@ namespace JASON_Compiler
             varDecl.Children.Add(VarRest());
             return varDecl;
         }
-       // 5. VarRest -> : Type InitOption | = Expr
+        // 5. VarRest -> : Type InitOption | = Expr
         Node VarRest()
         {
             Node varRest = new Node("VarRest");
@@ -308,7 +290,7 @@ namespace JASON_Compiler
             param.Children.Add(Type());
             return param;
         }
-//  (Classes)  
+        //  (Classes)  
 
         // 14. ClassDecl -> class id { Members }
         Node ClassDecl()
@@ -383,7 +365,7 @@ namespace JASON_Compiler
             }
             return type;
         }
-//  (Block & Statements) 
+        //  (Block & Statements) 
 
         // 19. Block -> { Statements }
         Node Block()
@@ -527,7 +509,7 @@ namespace JASON_Compiler
             rangeOption.Children.Add(Arith());
             return rangeOption;
         }
- //  (Assignments & Call Statements)
+        //  (Assignments & Call Statements)
 
         // 29. ExprStmt -> Expr ExprStmt'
         Node ExprStmt()
@@ -547,7 +529,7 @@ namespace JASON_Compiler
             exprStmtTail.Children.Add(Expr());
             return exprStmtTail;
         }
-//  (Expressions) 
+        //  (Expressions) 
         // 31. Expr -> Arith RelationTail
         Node Expr()
         {
@@ -708,9 +690,9 @@ namespace JASON_Compiler
             return primary;
         }
 
-    
-//  (Arguments)  
-     
+
+        //  (Arguments)  
+
 
         // 41. Args -> ExprList | e
         Node Args()
@@ -743,8 +725,8 @@ namespace JASON_Compiler
         }
 
 
-//  (Operations)  
- 
+        //  (Operations)  
+
 
         // 44. RelOp -> == | != | < | > | <= | >=
         Node RelOp()
@@ -786,10 +768,11 @@ namespace JASON_Compiler
 
             if (InputPointer < TokenStream.Count)
             {
-                if (ExpectedToken== TokenStream[InputPointer].token_type)
+                if (ExpectedToken == TokenStream[InputPointer].token_type)
                 {
                     InputPointer++;
                     Node newNode = new Node(ExpectedToken.ToString());
+                    newNode.Lexeme = TokenStream[InputPointer].lex;
 
                     return newNode;
 
@@ -808,7 +791,7 @@ namespace JASON_Compiler
             else
             {
                 Errors.Error_List.Add("Parsing Error: Expected "
-                        + ExpectedToken.ToString()  + "\r\n");
+                        + ExpectedToken.ToString() + "\r\n");
                 InputPointer++;
                 return null;
             }
