@@ -267,7 +267,7 @@ namespace JASON_Compiler
         }
         void FindTokenClass(string Lex)
         {
-            Token_Class TC;
+            //Token_Class TC;
             Token Tok = new Token();
             Tok.lex = Lex;
             //Is it a reserved word?
